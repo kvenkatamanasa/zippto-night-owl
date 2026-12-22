@@ -1,0 +1,3 @@
+# AI judgment (M7)
+
+See report section 7. Summary: AI wrote the pipeline, SQL, stats and drafts; every cleaning step asserts its assumption, counts reconcile 340,249 -> 316,981, all 12 answers were recomputed independently from raw files. Where it was wrong: (1) CI helpers shared dict keys so the difference CI was overwritten by the lift CI, giving a point estimate outside its own interval; (2) test rows were assumed distinct but 17 were also duplicates; (3) the city alias map missed trailing-space spellings (20,665 rows); (4) the first consolidation scenario put Bengaluru at 90 orders per store-night vs an observed max of 66.
