@@ -1,0 +1,152 @@
+{
+ "waterfall": {
+  "night": {
+   "orders": 29343,
+   "gmv": 475.07597246362,
+   "discount": -10.840027945336196,
+   "goods_margin": 102.13190779402242,
+   "delivery_fee": 11.577718706335412,
+   "net_revenue": 113.70962650035784,
+   "rider": -58.0,
+   "packaging": -7.0,
+   "store": -70.23140101557442,
+   "cm": -21.521774515216574,
+   "refund_adj_cm": -24.363325195106153
+  },
+  "day": {
+   "orders": 144383,
+   "gmv": 575.3007707278558,
+   "discount": -11.726497025273057,
+   "goods_margin": 123.98634021456819,
+   "delivery_fee": 15.0,
+   "net_revenue": 138.9863402145682,
+   "rider": -34.81206236191241,
+   "packaging": -7.0,
+   "store": -0.0,
+   "cm": 97.17427785265579,
+   "refund_adj_cm": 94.88292634312904
+  }
+ },
+ "breakeven": {
+  "var_cm_per_night_order": 48.70962650035784,
+  "store_night_cost": 2300.0,
+  "breakeven_orders_per_store_night": 47.21859240663862,
+  "actual_orders_per_store_night": 32.74888392857143
+ },
+ "by_city_night": {
+  "Bengaluru": {
+   "orders": 10070,
+   "stores": 4,
+   "orders_per_store_night": 44.955357142857146,
+   "var_cm": 49.39267896722939,
+   "cm_per_order": -1.769187964250247,
+   "cm_total": -17815.72279999999,
+   "cm_total_2stores": 239784.2772,
+   "cm_per_order_2stores": 23.811745501489575,
+   "orders_per_store_night_2stores": 89.91071428571429
+  },
+  "Gurugram": {
+   "orders": 5239,
+   "stores": 4,
+   "orders_per_store_night": 23.388392857142858,
+   "var_cm": 47.68468184768086,
+   "cm_per_order": -50.65469589616339,
+   "cm_total": -265379.9518,
+   "cm_total_2stores": -7779.951799999981,
+   "cm_per_order_2stores": -1.4850070242412636,
+   "orders_per_store_night_2stores": 46.776785714285715
+  },
+  "Hyderabad": {
+   "orders": 5061,
+   "stores": 4,
+   "orders_per_store_night": 22.59375,
+   "var_cm": 49.65497443193045,
+   "cm_per_order": -52.14308919185932,
+   "cm_total": -263896.1744,
+   "cm_total_2stores": -6296.174400000018,
+   "cm_per_order_2stores": -1.2440573799644374,
+   "orders_per_store_night_2stores": 45.1875
+  },
+  "Mumbai": {
+   "orders": 8973,
+   "stores": 4,
+   "orders_per_store_night": 40.058035714285715,
+   "var_cm": 48.00829370333222,
+   "cm_per_order": -9.40840082469631,
+   "cm_total": -84421.58059999999,
+   "cm_total_2stores": 173178.4194,
+   "cm_per_order_2stores": 19.299946439317957,
+   "orders_per_store_night_2stores": 80.11607142857143
+  }
+ },
+ "scenarios": {
+  "night_cm_total": -631513.4295999999,
+  "keep_only_BLR_MUM": -102237.30339999998,
+  "consolidate_to_2_stores_each": 398886.5704,
+  "consolidate_gur_hyd_to_2_stores_keep_blr_mum": -116313.42959999997,
+  "shut_gur_hyd": -102237.30339999998
+ },
+ "bonus_day_spillover": {
+  "night_users": 8968,
+  "pre_day_orders_per_week_night_users": 0.4317434210526316,
+  "post_day_orders_per_week_night_users": 0.42988960749330957,
+  "pre_other": 0.4248910147735529,
+  "post_other": 0.4296629026398644,
+  "did": -0.00662570142563349,
+  "did_lo": -0.014258651908460204,
+  "did_hi": 0.0010072490571932232,
+  "did_p": 0.08887594453800474,
+  "experiment_day_orders_lift": {
+   "treat": 3.4539292823964356,
+   "control": 3.421299397186872,
+   "diff": 0.03262988520956345,
+   "lo": -0.025976934204082834,
+   "hi": 0.09123670462320974,
+   "p": 0.2751700305902763,
+   "lift": 0.009537278507806946,
+   "rel_lo": -0.007672646018409477,
+   "rel_hi": 0.026747203034023368
+  },
+  "verdict": "No: night users' daytime ordering is unchanged (DiD ~0), and free delivery at night does not lift daytime orders either. Night demand is incremental volume from the same customers, not a halo."
+ },
+ "bonus_forecast": {
+  "history_weekly_total": [
+   3946,
+   3766,
+   3791,
+   3560,
+   3538,
+   3637,
+   3567,
+   3538
+  ],
+  "forecast_weeks": [
+   {
+    "week": 9,
+    "forecast": 3512.0,
+    "no_free_delivery": 3443.0
+   },
+   {
+    "week": 10,
+    "forecast": 3503.0,
+    "no_free_delivery": 3443.0
+   },
+   {
+    "week": 11,
+    "forecast": 3497.0,
+    "no_free_delivery": 3443.0
+   },
+   {
+    "week": 12,
+    "forecast": 3493.0,
+    "no_free_delivery": 3443.0
+   }
+  ],
+  "week8_model_fit": 3524.8629902876005,
+  "week8_actual": 3538,
+  "forecast_total_4wk": 14005.414460436627,
+  "forecast_total_4wk_lo": 12268.129803279575,
+  "forecast_total_4wk_hi": 15742.699117593678,
+  "method": "control orders/user/week per city (weeks 3-8, flat; trend p=0.12) x all users + free-delivery users x fitted decaying effect (half-life ~1.9 weeks, asymptote ~0). 95% band = Poisson + weekly residual SD + effect uncertainty."
+ }
+}

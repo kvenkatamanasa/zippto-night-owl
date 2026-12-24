@@ -1,0 +1,73 @@
+{
+  "steps": [
+    {
+      "step": "timestamps",
+      "issue": "legacy_pos rows carry UTC (ISO 'Z') stamps mixed with IST app stamps",
+      "rows_affected": 102224,
+      "rows_before": 340249,
+      "rows_after": 340249,
+      "fix": "Parsed both formats, added +05:30 to UTC rows. Naive reading would mis-bucket 17,710 rows between night and day."
+    },
+    {
+      "step": "city",
+      "issue": "13 distinct spellings for 4 cities (BLR, Bangalore, Bombay, Gurgaon, Hyd, case, trailing spaces)",
+      "rows_affected": 102359,
+      "rows_before": 340249,
+      "rows_after": 340249,
+      "fix": "strip + lowercase + alias map -> 4 canonical cities; verified against store/rider city."
+    },
+    {
+      "step": "duplicates",
+      "issue": "same order_id appears 2x (re-sent by legacy_pos/app; copies differ only in city spelling/timestamp format)",
+      "rows_affected": 3702,
+      "rows_before": 340249,
+      "rows_after": 336547,
+      "fix": "Kept 1 row per order_id (prefer app copy). 3,579 order rows + 123 refund rows removed; only 1,133 were byte-identical, so a naive drop_duplicates() would miss 2,569."
+    },
+    {
+      "step": "test_orders",
+      "issue": "QA orders: is_test=True, customer C_TEST_QA, order_id 'T...', GMV = Rs 1",
+      "rows_affected": 900,
+      "rows_before": 336547,
+      "rows_after": 335647,
+      "fix": "Dropped (flag, id prefix and test customer all agree)."
+    },
+    {
+      "step": "refunds",
+      "issue": "refunds are separate negative-GMV rows (id suffix '-R', status REFUNDED, +6h timestamp, 20-100% of GMV)",
+      "rows_affected": 10005,
+      "rows_before": 335647,
+      "rows_after": 325642,
+      "fix": "Moved to a refunds table keyed on original order_id; refund_amt joined back to the order, so GMV is not netted twice and the refund inherits the ORIGINAL order's hour/city/night flag."
+    },
+    {
+      "step": "cancelled",
+      "issue": "CANCELLED orders have no delivered_minutes / revenue",
+      "rows_affected": 8661,
+      "rows_before": 325642,
+      "rows_after": 316981,
+      "fix": "Excluded (questions are on delivered orders). Refunded orders keep status DELIVERED on the base row."
+    }
+  ],
+  "raw_rows": 340249,
+  "raw_rows_utc": 102224,
+  "duplicates": {
+    "total_removed": 3702,
+    "order_rows": 3579,
+    "refund_rows": 123,
+    "byte_identical_rows": 1133
+  },
+  "delivered_orders_clean": 316981,
+  "last_order_date_ist": "2026-11-22",
+  "nights_since_launch": 56,
+  "night_enabled_stores": 16,
+  "launch_ist": "2026-09-28 00:00:00",
+  "reconciliation": {
+    "raw_rows": 340249,
+    "minus_duplicate_rows": 3702,
+    "minus_test_rows": 900,
+    "minus_refund_rows": 10005,
+    "minus_cancelled": 8661,
+    "equals_clean_delivered": 316981
+  }
+}
