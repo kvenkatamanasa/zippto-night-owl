@@ -6,6 +6,7 @@ All answers on cleaned, delivered orders; night = 00:00-03:59 IST; since launch 
 
 **Answer: 316,981**
 
+```sql
 SELECT count(*) AS delivered_orders FROM orders;
 ```
 
