@@ -1,0 +1,154 @@
+<meta charset="utf-8">
+<title>Night Owl economics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Interactive dashboard of Zippto's midnight-to-4 AM delivery pilot: orders, GMV, AOV, contribution margin per order, night repeat rate and on-time percentage, filterable by city, hour band, week and free-delivery experiment group, with city-to-store drill-down. Also called a unit economics or KPI dashboard for a quick-commerce night launch.">
+<style>
+/* Layout: sticky filter bar, KPI strip, 2-column chart grid, drill-down table. Day = blue, night = orange. */
+:root{--bg:#f7f8fa;--surface:#fff;--fg:#15181d;--muted:#5d6572;--line:#e1e5eb;--day:#257de0;--night:#f47230;--neg:#c2410c;--pos:#0b7a3b;--chip:#eef1f6;--chip-on:#15181d;--chip-on-fg:#fff;--shade:#eef3fb;
+ --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--head:'Space Grotesk','Inter',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1216;--surface:#171b21;--fg:#eceff3;--muted:#98a1ae;--line:#2a313b;--day:#338ced;--night:#ff8147;--neg:#ff9a63;--pos:#4cc38a;--chip:#222831;--chip-on:#eceff3;--chip-on-fg:#0f1216;--shade:#1c2430;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1216;--surface:#171b21;--fg:#eceff3;--muted:#98a1ae;--line:#2a313b;--day:#338ced;--night:#ff8147;--neg:#ff9a63;--pos:#4cc38a;--chip:#222831;--chip-on:#eceff3;--chip-on-fg:#0f1216;--shade:#1c2430;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 32px}
+.wrap{max-width:1180px;margin:0 auto}
+header{padding:18px 0 10px}
+h1{font:600 22px/1.2 var(--head);margin:0 0 2px;text-wrap:balance} .sub{color:var(--muted);font-size:13px;margin:0}
+.filters{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0;display:grid;gap:8px 18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.f{min-width:0} .f>b{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+button.chip,select{font:500 12.5px var(--font);background:var(--chip);color:var(--fg);border:1px solid transparent;border-radius:6px;padding:5px 9px;cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--chip-on);color:var(--chip-on-fg)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--day);outline-offset:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.kpi>span{display:block;font-size:11.5px;color:var(--muted)} .kpi strong{display:block;font:600 24px/1.25 var(--head);font-variant-numeric:tabular-nums}
+.kpi small{color:var(--muted);font-size:11px}
+.neg{color:var(--neg)} .pos{color:var(--pos)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.card h2{font:600 14px/1.3 var(--head);margin:0 0 2px} .card p{font-size:12px;color:var(--muted);margin:0 0 6px}
+svg{display:block;width:100%;height:auto;overflow:visible} svg text{fill:var(--muted);font:11px var(--font)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:2px 0 4px;flex-wrap:wrap}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tbl{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums} th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left} th{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+tr.city{background:var(--shade);cursor:pointer;font-weight:600} tr.city td:first-child::before{content:"▸ ";color:var(--muted)} tr.city.open td:first-child::before{content:"▾ "}
+tr.store td:first-child{padding-left:26px;font-weight:400}
+#tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:5px 8px;border-radius:5px;z-index:20;display:none;max-width:240px}
+.note{font-size:12px;color:var(--muted);margin:10px 0}
+.tabs{display:flex;gap:6px;margin:14px 0 0}
+</style>
+<div class="wrap">
+<header>
+ <h1>Night Owl economics</h1>
+ <p class="sub">Cleaned delivered orders, 3 Aug – 22 Nov 2026 (IST). Night = 00:00–03:59. Night delivery launched 28 Sep (week 9). Margin = 22% × (GMV − discount) + delivery fee − rider − ₹7 packaging − ₹2,300 per night store-night.</p>
+</header>
+<div class="filters" role="group" aria-label="Filters">
+ <div class="f"><b>City</b><div class="chips" id="fCity"></div></div>
+ <div class="f"><b>Hour band (IST)</b><div class="chips" id="fBand"></div></div>
+ <div class="f"><b>Experiment group</b><div class="chips" id="fGroup"></div></div>
+ <div class="f"><b>Weeks (1 = 3 Aug, 9 = launch)</b>
+  <div class="chips"><select id="wFrom" aria-label="From week"></select><span style="align-self:center;color:var(--muted)">to</span><select id="wTo" aria-label="To week"></select>
+  <button class="chip" id="post" aria-pressed="false">Since launch</button></div></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<p class="note" id="note"></p>
+<div class="grid">
+ <div class="card"><h2>Orders per week</h2><p>City and group filters apply. Shaded weeks are outside the selected range.</p><div class="legend"><span><i style="background:var(--day)"></i>Day</span><span><i style="background:var(--night)"></i>Night</span></div><div id="cWeek"></div></div>
+ <div class="card"><h2>Contribution margin per order, by hour band</h2><p>₹ per order after rider, packaging and (night only) store cost. City, week and group filters apply.</p><div id="cBand"></div></div>
+ <div class="card"><h2>Orders by hour of day</h2><p>Bars outside the selected hour bands are dimmed.</p><div id="cHour"></div></div>
+ <div class="card"><h2>Free delivery vs control: weekly lift in night orders per user</h2><p>From the experiment readout (all users; 95% CI). The lift fades to zero by week 8.</p><div id="cLift"></div></div>
+</div>
+<div class="card tbl-card" style="margin-top:12px"><h2>Drill-down: city → store</h2><p>Click a city to expand its stores. Uses every filter above.</p>
+ <div class="tbl"><table id="drill"></table></div></div>
+</div>
+<div id="tip"></div>
+<script>
+(async function(){
+const R=await (await fetch('data.json')).json(); const C=R.cols, N=C.n.length, cities=R.cities, stores=R.stores;
+const BANDS=['00-04 Night','04-08 Early AM','08-12 Morning','12-16 Afternoon','16-20 Evening','20-24 Late eve'];
+const bandOf=h=>Math.floor(h/4);
+const S={city:new Set(cities.map((_,i)=>i)),band:new Set([0,1,2,3,4,5]),group:'all',from:1,to:16};
+const fmt=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const inr=(v,d=0)=>(v<0?'-':'')+'₹'+fmt(Math.abs(v),d);
+const $=id=>document.getElementById(id);
+const nightStoreCost=(cityIdx,from,to,grp)=>{ // all night-enabled store-nights since launch in range, scaled by group share of users
+  const wk=Math.max(0,to-Math.max(from,9)+1); if(!wk) return 0;
+  const ns=stores.filter(s=>s.city===cityIdx&&s.night).length; let c=ns*wk*7*2300;
+  if(grp!=='all'){const u=R.users[cityIdx]; c*=u[grp==='free'?1:0]/(u[0]+u[1]);} return c;};
+function agg(pred,groupKey){const m=new Map();
+  for(let i=0;i<N;i++){ if(!pred(i)) continue; const k=groupKey(i); let a=m.get(k); if(!a){a={n:0,gmv:0,ref:0,rev:0,rid:0,pack:0,ot:0};m.set(k,a)}
+    a.n+=C.n[i];a.gmv+=C.gmv[i];a.ref+=C.ref[i];a.rev+=C.rev[i];a.rid+=C.rid[i];a.pack+=C.pack[i];a.ot+=C.ot[i];} return m;}
+const grpOk=i=>S.group==='all'||(S.group==='free'?C.g[i]===1:C.g[i]===0);
+const cityOk=i=>S.city.has(stores[C.s[i]].city);
+const weekOk=i=>C.week_no[i]>=S.from&&C.week_no[i]<=S.to;
+const bandOk=i=>S.band.has(bandOf(C.hour[i]));
+function sum(m){const t={n:0,gmv:0,ref:0,rev:0,rid:0,pack:0,ot:0};for(const a of m.values()){for(const k in t)t[k]+=a[k]}return t}
+function repeat(){let c1=0,c2=0; if(!S.band.has(0)) return null;
+  for(const r of R.cust){ if(!S.city.has(r[0])) continue; if(S.group!=='all'&&(S.group==='free'?r[1]!==1:r[1]!==0)) continue;
+    let t=0; for(let w=S.from;w<=S.to;w++){ if(w>=9) t+=r[2+(w-9)]; } if(t>=1)c1++; if(t>=2)c2++; } return c1?{rate:100*c2/c1,c1,c2}:null;}
+function tip(el,html){el.addEventListener('mousemove',e=>{const t=$('tip');t.innerHTML=html;t.style.display='block';t.style.left=Math.min(innerWidth-250,e.clientX+12)+'px';t.style.top=(e.clientY+14)+'px'});el.addEventListener('mouseleave',()=>$('tip').style.display='none')}
+function chips(id,items,on,toggle){const box=$(id);box.innerHTML='';items.forEach((lab,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=lab;b.setAttribute('aria-pressed',on(i));b.onclick=()=>{toggle(i);render()};box.appendChild(b)})}
+function bars(el,data,{fmtv,colors,h=190,zeroBase=true,labels}){ // vertical bars, allows negatives
+  const W=520,pad={l:46,r:8,t:10,b:36},iw=W-pad.l-pad.r,ih=h-pad.t-pad.b; const vals=data.map(d=>d.v);
+  let mn=Math.min(0,...vals),mx=Math.max(0,...vals); if(mx===mn){mx=mn+1}
+  const y=v=>pad.t+ih*(1-(v-mn)/(mx-mn)); const bw=iw/data.length; let s=`<svg viewBox="0 0 ${W} ${h}" role="img">`;
+  const ticks=5; for(let t=0;t<=ticks;t++){const v=mn+(mx-mn)*t/ticks;s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pad.l-6}" y="${y(v)+4}" text-anchor="end">${fmtv(v)}</text>`}
+  s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)" stroke-width="1"/>`;
+  data.forEach((d,i)=>{const x=pad.l+i*bw+bw*.18,w=bw*.64,y0=y(0),y1=y(d.v);s+=`<rect data-i="${i}" x="${x}" y="${Math.min(y0,y1)}" width="${w}" height="${Math.max(1,Math.abs(y0-y1))}" rx="3" fill="${d.color}" opacity="${d.dim?.3:1}"/>`;
+    s+=`<text x="${x+w/2}" y="${h-pad.b+14}" text-anchor="middle" ${d.dim?'opacity=".5"':''}>${d.label}</text>`});
+  el.innerHTML=s+'</svg>'; el.querySelectorAll('rect').forEach(r=>{const d=data[+r.dataset.i];tip(r,d.tip)});}
+function lines(el,series,{h=200,xs,fmtv,band}){const W=520,pad={l:46,r:10,t:10,b:28},iw=W-pad.l-pad.r,ih=h-pad.t-pad.b;
+  const mx=Math.max(1,...series.flatMap(s=>s.v))*1.08,x=i=>pad.l+iw*(i)/(xs.length-1),y=v=>pad.t+ih*(1-v/mx);let s=`<svg viewBox="0 0 ${W} ${h}" role="img">`;
+  if(band) s+=`<rect x="${x(band[0])-iw/(xs.length-1)/2}" y="${pad.t}" width="${(band[1]-band[0]+1)*iw/(xs.length-1)}" height="${ih}" fill="var(--shade)"/>`;
+  for(let t=0;t<=4;t++){const v=mx*t/4;s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l-6}" y="${y(v)+4}" text-anchor="end">${fmtv(v)}</text>`}
+  xs.forEach((l,i)=>{if(i%2===0||xs.length<10)s+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle">${l}</text>`});
+  series.forEach(se=>{s+=`<polyline fill="none" stroke="${se.color}" stroke-width="2" points="${se.v.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;se.v.forEach((v,i)=>{s+=`<circle data-s="${se.name}" data-i="${i}" cx="${x(i)}" cy="${y(v)}" r="4" fill="${se.color}" stroke="var(--surface)" stroke-width="2"/>`})});
+  el.innerHTML=s+'</svg>';el.querySelectorAll('circle').forEach(c=>{const se=series.find(q=>q.name===c.dataset.s),i=+c.dataset.i;tip(c,`${se.name}, week ${xs[i]}<br><b>${fmt(se.v[i],se.dec||0)}</b>`)})}
+function liftChart(el){const L=R.lift,W=520,h=210,pad={l:46,r:8,t:10,b:30},iw=W-pad.l-pad.r,ih=h-pad.t-pad.b;const lo=Math.min(...L.map(d=>d.lo))*100,hi=Math.max(...L.map(d=>d.hi))*100,mn=Math.floor(lo/10)*10,mx=Math.ceil(hi/10)*10;
+  const y=v=>pad.t+ih*(1-(v-mn)/(mx-mn)),bw=iw/L.length;let s=`<svg viewBox="0 0 ${W} ${h}" role="img">`;
+  for(let v=mn;v<=mx;v+=10){s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pad.l-6}" y="${y(v)+4}" text-anchor="end">${v}%</text>`}
+  s+=`<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--muted)"/>`;
+  L.forEach((d,i)=>{const cx=pad.l+i*bw+bw/2,w=bw*.5;s+=`<rect data-i="${i}" x="${cx-w/2}" y="${Math.min(y(0),y(d.lift*100))}" width="${w}" height="${Math.max(1,Math.abs(y(0)-y(d.lift*100)))}" rx="3" fill="var(--night)"/><line x1="${cx}" x2="${cx}" y1="${y(d.lo*100)}" y2="${y(d.hi*100)}" stroke="var(--fg)" stroke-width="1.3"/><line x1="${cx-4}" x2="${cx+4}" y1="${y(d.lo*100)}" y2="${y(d.lo*100)}" stroke="var(--fg)"/><line x1="${cx-4}" x2="${cx+4}" y1="${y(d.hi*100)}" y2="${y(d.hi*100)}" stroke="var(--fg)"/><text x="${cx}" y="${h-10}" text-anchor="middle">W${d.week}</text>`});
+  el.innerHTML=s+'</svg>';el.querySelectorAll('rect').forEach(r=>{const d=L[+r.dataset.i];tip(r,`Week ${d.week}: <b>${(d.lift*100).toFixed(1)}%</b><br>95% CI ${(d.lo*100).toFixed(1)}% to ${(d.hi*100).toFixed(1)}%<br>${d.free.toFixed(4)} vs ${d.control.toFixed(4)} orders/user`)})}
+const cm=(a,cost)=>(a.rev-a.rid-a.pack-cost);
+function render(){
+  chips('fCity',cities,i=>S.city.has(i),i=>{S.city.has(i)?(S.city.size>1&&S.city.delete(i)):S.city.add(i)});
+  chips('fBand',BANDS,i=>S.band.has(i),i=>{S.band.has(i)?(S.band.size>1&&S.band.delete(i)):S.band.add(i)});
+  chips('fGroup',['All users','Free delivery','Control'],i=>['all','free','ctrl'][i]===S.group,i=>{S.group=['all','free','ctrl'][i]});
+  $('wFrom').value=S.from;$('wTo').value=S.to;$('post').setAttribute('aria-pressed',S.from===9&&S.to===16);
+  const base=i=>cityOk(i)&&weekOk(i)&&grpOk(i);
+  const T=sum(agg(i=>base(i)&&bandOk(i),()=>0));
+  let cost=0;if(S.band.has(0))for(const c of S.city)cost+=nightStoreCost(c,S.from,S.to,S.group);
+  const rp=repeat(), m=T.n?cm(T,cost)/T.n:0;
+  const k=[['Orders',fmt(T.n),''],['GMV','₹'+fmt(T.gmv/1e6,2)+'M','net of refunds ₹'+fmt((T.gmv-T.ref)/1e6,2)+'M'],['Avg order value',T.n?inr(T.gmv/T.n):'–','refund rate '+(T.gmv?(100*T.ref/T.gmv).toFixed(2):'–')+'%'],
+   ['Margin per order',T.n?`<span class="${m<0?'neg':'pos'}">${inr(m,1)}</span>`:'–','total '+inr(cm(T,cost))],['Night repeat rate',rp?rp.rate.toFixed(1)+'%':'n/a',rp?fmt(rp.c2)+' of '+fmt(rp.c1)+' night customers placed 2+':'needs night band and weeks from 9'],['On-time',T.n?(100*T.ot/T.n).toFixed(1)+'%':'–','delivered within promised minutes']];
+  $('kpis').innerHTML=k.map(x=>`<div class="kpi"><span>${x[0]}</span><strong>${x[1]}</strong><small>${x[2]}</small></div>`).join('');
+  $('note').textContent=(S.band.has(0)&&S.to>=9?`Night store cost in this selection: ${inr(cost)} (night-enabled stores × nights in range × ₹2,300, empty store-nights included${S.group!=='all'?', scaled to the group\'s share of users':''}). `:'')+(S.group!=='all'&&S.from<9?'Groups were assigned on 28 Sep; before week 9 the group split only reflects who the users would become.':'');
+  // weekly
+  const wk=agg(i=>cityOk(i)&&grpOk(i),i=>C.week_no[i]*2+(C.hour[i]<4?1:0)),xs=[...Array(16)].map((_,i)=>i+1);
+  const ser=['Day','Night'].map((nm,j)=>({name:nm,color:j?'var(--night)':'var(--day)',v:xs.map(w=>(wk.get(w*2+j)||{n:0}).n)}));
+  lines($('cWeek'),ser,{xs,fmtv:v=>fmt(v),band:[S.from-1,S.to-1]});
+  // bands
+  const bm=agg(i=>base(i),i=>bandOf(C.hour[i])),bd=BANDS.map((l,b)=>{const a=bm.get(b)||{n:0,rev:0,rid:0,pack:0,gmv:0,ot:0};let c=0;if(b===0)for(const ci of S.city)c+=nightStoreCost(ci,S.from,S.to,S.group);const v=a.n?cm(a,c)/a.n:0;
+    return {v,label:l.slice(0,5),color:b===0?'var(--night)':'var(--day)',dim:!S.band.has(b),tip:`${l}<br><b>${inr(v,1)}</b> per order<br>${fmt(a.n)} orders · AOV ${a.n?inr(a.gmv/a.n):'–'}`}});
+  bars($('cBand'),bd,{fmtv:v=>'₹'+Math.round(v)});
+  // hours
+  const hm=agg(i=>base(i),i=>C.hour[i]);bars($('cHour'),[...Array(24)].map((_,h)=>{const a=hm.get(h)||{n:0};return {v:a.n,label:h%3===0?String(h).padStart(2,'0'):'',color:h<4?'var(--night)':'var(--day)',dim:!S.band.has(bandOf(h)),tip:`${String(h).padStart(2,'0')}:00 hour<br><b>${fmt(a.n)}</b> orders`}}),{fmtv:v=>fmt(v)});
+  // drill
+  const cmap=agg(i=>base(i)&&bandOk(i),i=>C.s[i]);const rows=[];
+  const line=(name,a,c,cls,sid)=>`<tr class="${cls}" ${sid!==undefined?`data-c="${sid}"`:''}><td>${name}</td><td>${fmt(a.n)}</td><td>${inr(a.gmv)}</td><td>${a.n?inr(a.gmv/a.n):'–'}</td><td class="${a.n&&cm(a,c)<0?'neg':'pos'}">${a.n?inr(cm(a,c)/a.n,1):'–'}</td><td>${a.n?(100*a.ot/a.n).toFixed(1)+'%':'–'}</td><td>${a.gmv?(100*a.ref/a.gmv).toFixed(2)+'%':'–'}</td></tr>`;
+  let h='<tr><th>City / store</th><th>Orders</th><th>GMV</th><th>AOV</th><th>Margin / order</th><th>On-time</th><th>Refund rate</th></tr>';
+  cities.forEach((cn,ci)=>{if(!S.city.has(ci))return;const a={n:0,gmv:0,ref:0,rev:0,rid:0,pack:0,ot:0};stores.forEach((s,si)=>{if(s.city===ci){const b=cmap.get(si);if(b)for(const q in a)a[q]+=b[q]}});
+    const cc=S.band.has(0)?nightStoreCost(ci,S.from,S.to,S.group):0;h+=line(cn,a,cc,'city'+(open.has(ci)?' open':''),ci);
+    if(open.has(ci))stores.forEach((s,si)=>{if(s.city!==ci)return;const b=cmap.get(si);if(!b||!b.n)return;const sc=S.band.has(0)&&s.night?nightStoreCost(ci,S.from,S.to,S.group)/stores.filter(q=>q.city===ci&&q.night).length:0;h+=line(s.id+(s.night?' · night':''),b,sc,'store')})});
+  $('drill').innerHTML=h;$('drill').querySelectorAll('tr.city').forEach(r=>r.onclick=()=>{const c=+r.dataset.c;open.has(c)?open.delete(c):open.add(c);render()});
+}
+const open=new Set();
+const wo=[...Array(16)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');$('wFrom').innerHTML=wo;$('wTo').innerHTML=wo;
+$('wFrom').onchange=e=>{S.from=+e.target.value;if(S.to<S.from)S.to=S.from;render()};$('wTo').onchange=e=>{S.to=+e.target.value;if(S.to<S.from)S.from=S.to;render()};
+$('post').onclick=()=>{if(S.from===9&&S.to===16){S.from=1}else{S.from=9;S.to=16}render()};
+liftChart($('cLift'));render();
+})();
+</script>

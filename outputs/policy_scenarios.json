@@ -1,0 +1,58 @@
+{
+ "Bengaluru": {
+  "orders_8wk": 9552.380109565951,
+  "var_cm_per_order": 61.830684802367365,
+  "stores": 4,
+  "orders_per_store_night": 42.64455406056228,
+  "cm_total_current_stores": 75430.20366697572,
+  "cm_per_order_current_stores": 7.896482635928438,
+  "cm_total_3_stores": 204230.20366697572,
+  "orders_per_store_night_3_stores": 56.85940541408304,
+  "cm_total_2_stores": 333030.2036669757,
+  "orders_per_store_night_2_stores": 85.28910812112456
+ },
+ "Gurugram": {
+  "orders_8wk": 4726.6706161137445,
+  "var_cm_per_order": 61.0784520754717,
+  "stores": 4,
+  "orders_per_store_night": 21.101208107650645,
+  "cm_total_current_stores": -226502.27529715636,
+  "cm_per_order_current_stores": -47.92004641173535,
+  "cm_total_3_stores": -97702.27529715636,
+  "orders_per_store_night_3_stores": 28.13494414353419,
+  "cm_total_2_stores": 31097.72470284364,
+  "orders_per_store_night_2_stores": 42.20241621530129
+ },
+ "Hyderabad": {
+  "orders_8wk": 4809.420530688823,
+  "var_cm_per_order": 63.277665004156276,
+  "stores": 4,
+  "orders_per_store_night": 21.470627369146534,
+  "cm_total_current_stores": -210871.09879496112,
+  "cm_per_order_current_stores": -43.845427416753544,
+  "cm_total_3_stores": -82071.09879496112,
+  "orders_per_store_night_3_stores": 28.627503158862044,
+  "cm_total_2_stores": 46728.901205038885,
+  "orders_per_store_night_2_stores": 42.94125473829307
+ },
+ "Mumbai": {
+  "orders_8wk": 8220.49040614007,
+  "var_cm_per_order": 61.93234575854438,
+  "stores": 4,
+  "orders_per_store_night": 36.69861788455388,
+  "cm_total_current_stores": -6085.745862136246,
+  "cm_per_order_current_stores": -0.7403142101583945,
+  "cm_total_3_stores": 122714.25413786375,
+  "orders_per_store_night_3_stores": 48.93149051273851,
+  "cm_total_2_stores": 251514.25413786375,
+  "orders_per_store_night_2_stores": 73.39723576910777
+ },
+ "_summary": {
+  "steady_state_night_cm_all_cities_current_stores": -368028.916287278,
+  "free_delivery_cost_8wk_inr": -263247.9042148693,
+  "free_delivery_cost_ci": [
+   -298651.1976378226,
+   -227844.61079191603
+  ]
+ }
+}
